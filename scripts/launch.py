@@ -393,10 +393,12 @@ def main() -> int:
 
             # Out of host capacity 系はサイレントに次回 cron 待ち
             if _is_out_of_capacity(code, msg, exc.status):
-                logger.info("Out of host capacity と判定。サイレントに次回 cron を待ちます。")
-                state["last_error"] = f"{code}: {msg}"
-                save_state(state)
-                return 0
+                logger.info(
+                    "Out of host capacity in %s. Trying next availability domain.",
+                    ad_name,
+                )
+                state["last_error"] = f"{ad_name}: {code}: {msg}"
+                continue
 
             # その他の ServiceError は Discord エラー通知して exit 1
             state["last_error"] = f"{code}: {msg}"
